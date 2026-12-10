@@ -44,6 +44,29 @@ the cloud itself holds, its routers and its DHCP agents, is left alone. The
 action runs it between two attempts, so a spawn or a destroy that trips over
 one recovers on its own.
 
+## A spawn gave up waiting on a server
+
+A spawn that gives up on a server only says that it waited for too long. The
+cloud knows more, and this asks it:
+
+```bash
+uv run --group snapshot tools/report_servers.py
+```
+
+Every server tagged with the stack is listed with its state, the ones the
+stack never learned of included. Those that are not up get more:
+
+- The state Nova gives, `BUILD (building/scheduling)` or
+  `BUILD (building/spawning)` for instance. It tells which step a server is
+  stuck at, and so a slow cloud from a broken one.
+- The fault, for a server the cloud gave up on.
+- Every action taken on it with its request id, which is what a ticket to
+  the cloud's support asks for. Its events follow when the cloud shows them
+  to a project.
+
+Nothing is touched. The action runs it between two attempts, before cleaning
+up, and the servers that are not up also go into the summary of the job.
+
 ## Work against another state backend
 
 Pulumi keeps its state wherever it was last told to, and that choice is global

@@ -315,12 +315,17 @@ runs:
       # just failed abandons whatever was in flight, which is how a port
       # outlives the stack that made it and keeps an address nobody can take
       # back.
+      #
+      # The servers are reported before anything is cleaned up, as the failed
+      # attempt left them. Whether one is still being built is what the next
+      # attempt depends on, and what the log alone never says.
       run: |-
         for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
           if pulumi $PULUMI_DEFAULT_ARGS up --yes --skip-preview; then
             exit 0
           fi
           echo "Update failed [$attempt/$MAX_ATTEMPTS]"
+          uv run --group snapshot tools/report_servers.py || true
           uv run --group snapshot tools/clean_orphans.py || true
         done
         exit 1
