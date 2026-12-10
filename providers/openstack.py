@@ -33,10 +33,13 @@ _known_images = {
 }
 
 ANY_CIDR = "0.0.0.0/0"
-# NOTE: The provider waits half an hour for an instance to come up, where the
-# AWS one waits ten minutes. A machine that is not up by then is not coming,
-# and the extra twenty minutes only delay the failure.
-INSTANCE_TIMEOUT = "10m"
+# NOTE: Half an hour, the provider default. An instance usually comes up in
+# three to five minutes, but OVH has held whole platforms in BUILD for over
+# twenty, and they all came up in the end. Giving up on one sooner does not
+# make it come any faster. The next attempt reads it while it is still
+# building, records it without its ports, and the update after that
+# replaces it.
+INSTANCE_TIMEOUT = "30m"
 # What OpenStack takes for a single tag, on a Nova server as on a Neutron
 # resource. A name long enough to overflow it would be dropped server side.
 MAX_TAG_LENGTH = 60
