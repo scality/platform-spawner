@@ -36,6 +36,7 @@ class AWSProvider(base.BaseProvider):
 
         self.aws_config = pulumi.Config("aws")
         self.region = pulumi_aws.get_region().region
+        self._public_ips: dict[pulumi_aws.ec2.NetworkInterface, pulumi_aws.ec2.Eip] = {}
 
         pulumi.runtime.register_resource_transform(self._transform_add_common_tags)
 
@@ -105,7 +106,19 @@ class AWSProvider(base.BaseProvider):
             # and starts the machine for nothing, since cloud-init does not run
             # its per-instance modules again. A key that only reaches
             # cloud-init is for the machines created afterwards.
-            opts=pulumi.ResourceOptions(ignore_changes=["ami", "user_data"]),
+            #
+            # The public addresses go to the interfaces before the machine is
+            # launched on them. AWS refuses an address to an interface whose
+            # machine is still pending. The machine then boots with no public
+            # address, and cloud-init with no way out to the internet.
+            opts=pulumi.ResourceOptions(
+                ignore_changes=["ami", "user_data"],
+                depends_on=[
+                    self._public_ips[iface.resource]
+                    for iface in interfaces
+                    if iface.resource in self._public_ips
+                ],
+            ),
         )
 
     def create_key_pair(
@@ -311,12 +324,13 @@ class AWSProvider(base.BaseProvider):
 
         public_ip = None
         if public:
-            public_ip = pulumi_aws.ec2.Eip(
+            self._public_ips[iface] = pulumi_aws.ec2.Eip(
                 name,
                 domain="vpc",
                 network_interface=iface.id,
                 tags=tags,
-            ).public_ip
+            )
+            public_ip = self._public_ips[iface].public_ip
 
         return base.Interface(
             resource=iface,
