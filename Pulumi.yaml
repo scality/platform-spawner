@@ -182,3 +182,6 @@ config:
       - count:
           type: integer
           description: "Number of volumes to create"
+      - type:
+          type: string
+          description: "Volume type of the cloud, such as high-speed-gen2 on OVH or gp3 on AWS, defaults to the cloud's own default"

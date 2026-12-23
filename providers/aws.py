@@ -69,7 +69,7 @@ class AWSProvider(base.BaseProvider):
                     pulumi_aws.ec2.InstanceEbsBlockDeviceArgs(
                         device_name=f"/dev/sd{chr(ord('b') + device_id)}",
                         volume_size=vol["size"],
-                        volume_type=DEFAULT_DISK_TYPE,
+                        volume_type=vol.get("type", DEFAULT_DISK_TYPE),
                     )
                 )
                 device_id += 1

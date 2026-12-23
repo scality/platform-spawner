@@ -27,7 +27,7 @@ ssh -F ssh_config bastion '
 echo "Extra volumes are attached"
 disks=$(ssh -F ssh_config node-1 'lsblk --nodeps --noheadings --output TYPE | grep -c disk')
 echo "  node-1 carries $disks disk(s)"
-# the one it boots on, plus the two asked for
-[ "$disks" -eq 3 ]
+# the one it boots on, plus the two classic ones and the high-speed-gen2 one
+[ "$disks" -eq 4 ]
 
 "$(dirname "$0")"/check_offline.sh
