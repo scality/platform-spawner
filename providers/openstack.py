@@ -188,9 +188,12 @@ class OpenStackProvider(base.BaseProvider):
         for vol in extra_volumes or []:
             for _ in range(vol.get("count", 1)):
                 volume_name = f"{name}-extra-volume-{volume_index}"
+                # NOTE: Left out, the volume takes the project's default type,
+                # classic on OVH, the slowest one.
                 volume = pulumi_openstack.blockstorage.Volume(
                     volume_name,
                     size=vol["size"],
+                    volume_type=vol.get("type"),
                 )
                 # NOTE: The device is left to the hypervisor. Asking for one it
                 # does not honour makes the attachment drift on every refresh,

@@ -182,3 +182,8 @@ config:
       - count:
           type: integer
           description: "Number of volumes to create"
+      - type:
+          type: string
+          description: >-
+            Volume type, gp3 by default on AWS and the project's default type on
+            OpenStack (classic on OVH, where high-speed-gen2 is faster)

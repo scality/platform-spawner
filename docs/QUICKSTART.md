@@ -147,7 +147,7 @@ The ones worth knowing early:
 | `bastion_flavor` | `small` | Same sizes as `instance_flavor`. |
 | `authorized_cidrs` | `['__my_ip__']` | Who may reach the bastion. `__my_ip__` stands for the public address of the machine spawning. |
 | `offline` | `false` | `true` cuts the nodes off the internet, and the bastion keeps it. |
-| `extra_volumes` | none | Extra disks on every node. |
+| `extra_volumes` | none | Extra disks on every node. Each entry takes a `size`, a `count` and a `type` of the cloud (`high-speed-gen2` on OVH, `gp3` on AWS). |
 | `extra_networks` | none | Extra isolated networks, on every machine. See [PLATFORM.md](PLATFORM.md#extra-networks). |
 
 These commands write `Pulumi.<stack>.yaml`. Writing that file directly is

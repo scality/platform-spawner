@@ -54,6 +54,8 @@ jobs:
               extra_volumes:
                 - size: 10
                   count: 2
+                - size: 10
+                  type: high-speed-gen2
           # What the bastion serves an offline platform, on the other cloud
           - name: offline-aws
             checks: tests/check_offline.sh tests/check_bastion_services.sh
